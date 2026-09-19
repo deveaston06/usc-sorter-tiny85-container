@@ -15,6 +15,10 @@ void setup() {
   // iic_writeUDID(0x00000002); // device 2
   // iic_writeUDID(0x00000003); // device 3
   // iic_writeUDID(0x00000004); // device 4
+  // iic_writeUDID(0x00000005); // device 5
+  // iic_writeUDID(0x00000006); // device 6
+  // iic_writeUDID(0x00000007); // device 7
+  // iic_writeUDID(0x00000008); // device 8
 
   iic_init();
   // asserts ALERT triggers RP2040 to begin enumeration automatically.
