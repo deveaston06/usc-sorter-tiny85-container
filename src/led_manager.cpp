@@ -1,57 +1,71 @@
-// ─────────────────────────────────────────────────────────────
-// led_manager.cpp — ATtiny85 Container
-//
-// Hardware:
-//   Red LED
-//   Green LED
-//
-// Behaviour:
-//   Red  = default state (always on unless green active)
-//   Green = commanded on, replaces red
-//   Blink red = address just assigned
-// ─────────────────────────────────────────────────────────────
-
 #include <led_manager.h>
 
-// ─────────────────────────────────────────────────────────────
-// PUBLIC: INIT
-// ─────────────────────────────────────────────────────────────
+static uint8_t baseColor = COLOR_RED;
+static uint8_t blinkToggles = 0;
+static bool blinkOn = false;
+static uint32_t lastToggleMs = 0;
+
+static void writePin(int8_t pin, bool on) {
+  if (pin < 0)
+    return;
+  uint8_t offLevel = (LED_ON_LEVEL == HIGH) ? LOW : HIGH;
+  digitalWrite(pin, on ? LED_ON_LEVEL : offLevel);
+}
+
+static void writeColor(uint8_t color) {
+  writePin(LED_R_PIN, color == COLOR_RED);
+  writePin(LED_G_PIN, color == COLOR_GREEN);
+  writePin(LED_B_PIN, color == COLOR_BLUE);
+}
+
+static void setBase(uint8_t color) {
+  baseColor = color;
+  if (blinkToggles == 0)
+    writeColor(baseColor);
+}
+
 void led_init() {
-  DDRB |= (1 << PIN_LED_RED) | (1 << PIN_LED_GREEN);
-  RED_ON();
-  GREEN_OFF();
+  if (LED_R_PIN >= 0)
+    pinMode(LED_R_PIN, OUTPUT);
+  if (LED_G_PIN >= 0)
+    pinMode(LED_G_PIN, OUTPUT);
+  if (LED_B_PIN >= 0)
+    pinMode(LED_B_PIN, OUTPUT);
+
+  baseColor = COLOR_RED;
+  blinkToggles = 0;
+  writeColor(baseColor);
 }
 
-// ─────────────────────────────────────────────────────────────
-// PUBLIC: SET GREEN
-// Turn on green, turn off red
-// ─────────────────────────────────────────────────────────────
-void led_setGreen() {
-  RED_OFF();
-  GREEN_ON();
+void led_setRed() { setBase(COLOR_RED); }
+void led_setGreen() { setBase(COLOR_GREEN); }
+
+// Blue is not wired on this board, so the command is ignored
+void led_setBlue() {
+  if (LED_B_PIN < 0)
+    return;
+  setBase(COLOR_BLUE);
 }
 
-// ─────────────────────────────────────────────────────────────
-// PUBLIC: SET RED
-// Turn on red, turn off green (return to default state)
-// ─────────────────────────────────────────────────────────────
-void led_setRed() {
-  GREEN_OFF();
-  RED_ON();
-}
-
-// ─────────────────────────────────────────────────────────────
-// PUBLIC: BLINK RED ON ASSIGNMENT
-// Briefly blink red to confirm address was assigned
-// ─────────────────────────────────────────────────────────────
 void led_blinkRedOnAssignment() {
-  GREEN_OFF();
-  for (uint8_t i = 0; i < BLINK_COUNT; i++) {
-    RED_ON();
-    _delay_ms(BLINK_ON_MS);
-    RED_OFF();
-    _delay_ms(BLINK_OFF_MS);
-  }
-  // return to default red state
-  RED_ON();
+  blinkToggles = BLINK_TOGGLES;
+  blinkOn = true;
+  lastToggleMs = millis();
+  writeColor(COLOR_RED);
+}
+
+void led_update() {
+  if (blinkToggles == 0)
+    return;
+  if (millis() - lastToggleMs < BLINK_STEP_MS)
+    return;
+
+  lastToggleMs = millis();
+  blinkOn = !blinkOn;
+  blinkToggles--;
+
+  if (blinkToggles == 0)
+    writeColor(baseColor);
+  else
+    writeColor(blinkOn ? COLOR_RED : COLOR_OFF);
 }

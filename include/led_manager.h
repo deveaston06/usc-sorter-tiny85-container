@@ -1,21 +1,28 @@
+#ifndef LED_MANAGER_H
+#define LED_MANAGER_H
+
 #include <Arduino.h>
-#include <avr/io.h>
-#include <util/delay.h>
 
-#define PIN_LED_RED PB3
-#define PIN_LED_GREEN PB4
+static constexpr int8_t LED_R_PIN = 3; // PB3
+static constexpr int8_t LED_G_PIN = 4; // PB4
+static constexpr int8_t LED_B_PIN = -1;
 
-#define BLINK_ON_MS 150
-#define BLINK_OFF_MS 150
-#define BLINK_COUNT 3
+#define LED_ON_LEVEL LOW
 
-// ── Active low helpers ────────────────────────────────────────
-#define RED_ON() PORTB &= ~(1 << PIN_LED_RED)
-#define RED_OFF() PORTB |= (1 << PIN_LED_RED)
-#define GREEN_ON() PORTB &= ~(1 << PIN_LED_GREEN)
-#define GREEN_OFF() PORTB |= (1 << PIN_LED_GREEN)
+#define BLINK_TOGGLES 6
+#define BLINK_STEP_MS 120
+
+#define COLOR_OFF 0
+#define COLOR_RED 1
+#define COLOR_GREEN 2
+#define COLOR_BLUE 3
 
 void led_init();
-void led_setGreen();
+void led_update();
+
 void led_setRed();
+void led_setGreen();
+void led_setBlue();
 void led_blinkRedOnAssignment();
+
+#endif
