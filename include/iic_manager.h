@@ -7,9 +7,9 @@ static constexpr int8_t ALERT_PIN = 1; // PB1
 
 static constexpr int EEPROM_UDID_OFFSET = 0; // 9 bytes: offsets 0..8
 
-#define WAIT_FOR_RP2040_MS 650
+#define WAIT_FOR_RP2040_MS 100
 #define SLOT_MS 6
-#define MAX_STAGGER_MS 1350
+#define MAX_STAGGER_MS 600
 
 #define CMD_LED_GREEN 0x10
 #define CMD_LED_RED 0x11
