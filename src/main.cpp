@@ -15,6 +15,14 @@ void setup() {
   // iic_writeUDID(0x00000007);
   // iic_writeUDID(0x00000008);
 
+  // D5 Defect Table
+  // C1 - 5, 105 (0x00000005 and 0x00000069) cannot be resolved on ARCBus 0.1.9 (mod 100, no round based stagger)
+  // iic_writeUDID(0x00000005);
+  // iic_writeUDID(0x00000069);
+  // C2 - 196613, 786437 (0x00030005 and 0x000C0005) cannot be resolved on ARCBus 0.1.9 (no upper 16bit serial fold)
+  // iic_writeUDID(0x00030005);
+  // iic_writeUDID(0x000C0005);
+
   iic_init();
 }
 
